@@ -283,10 +283,12 @@ export async function dispatchNotification(
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id, secret }),
         signal: AbortSignal.timeout(12_000),
-        redirect: 'error'
+        redirect: 'manual'
       }
     )
-    const body = await response.json().catch(() => null)
+    const body = (await response.json().catch(() => null)) as {
+      delivered?: unknown
+    } | null
     return response.ok && body?.delivered === true
   } catch {
     return false

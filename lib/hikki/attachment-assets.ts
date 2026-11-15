@@ -121,14 +121,14 @@ export async function copyAttachmentAssets(
         const index = next++,
           file = files[index]
         const download = await fetcher(file.url, {
-          redirect: 'error',
+          redirect: 'manual',
           signal: AbortSignal.timeout(TIMEOUT_MS)
         })
         const bytes = await boundedBytes(download, file.size)
         const upload = await fetcher(urls[index], {
           method: 'POST',
           body: bytes,
-          redirect: 'error',
+          redirect: 'manual',
           signal: AbortSignal.timeout(TIMEOUT_MS)
         })
         const result: unknown = await upload.json().catch(() => null)

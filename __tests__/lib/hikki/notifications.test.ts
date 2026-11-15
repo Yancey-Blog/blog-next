@@ -121,6 +121,19 @@ describe('CMS reviewer pairing', () => {
       })
     ).rejects.toThrow('Enable community')
   })
+  it('rejects a dispatch redirect without forwarding its capability', async () => {
+    const id = 'notification-' + 'b'.repeat(64)
+    add('CommunityNotification', id, { status: 'pending' })
+    const fetcher = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ delivered: true }), {
+        status: 302,
+        headers: { Location: 'https://untrusted.example' }
+      })
+    )
+    expect(await dispatchNotification(db, id, fetcher)).toBe(false)
+    expect(fetcher).toHaveBeenCalledTimes(1)
+    expect(fetcher.mock.calls[0][1].redirect).toBe('manual')
+  })
   it('dispatches only to the fixed website origin and never places a capability in the URL', async () => {
     const id = 'notification-' + 'a'.repeat(64)
     add('CommunityNotification', id, { status: 'pending' })
@@ -131,7 +144,7 @@ describe('CMS reviewer pairing', () => {
     expect(fetcher.mock.calls[0][0]).toBe(
       'https://hikki.yancey.app/api/notifications/deliver'
     )
-    expect(fetcher.mock.calls[0][1].redirect).toBe('error')
+    expect(fetcher.mock.calls[0][1].redirect).toBe('manual')
     const body = JSON.parse(fetcher.mock.calls[0][1].body)
     expect(state.records.get(id).fields.dispatchHash.value).toBe(
       digest(body.secret)

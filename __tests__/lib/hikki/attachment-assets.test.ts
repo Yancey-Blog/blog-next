@@ -24,6 +24,8 @@ function transport(
     tokenHost?: string
     badReceipt?: boolean
     itemError?: boolean
+    redirectDownload?: boolean
+    redirectUpload?: boolean
   } = {}
 ) {
   return vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
@@ -45,8 +47,14 @@ function transport(
         )
       })
     }
+    expect(init?.redirect).toBe('manual')
     const index = Number(url.split('-').at(-1))
     if (init?.method === 'POST') {
+      if (options.redirectUpload)
+        return new Response(null, {
+          status: 302,
+          headers: { Location: 'https://untrusted.example/upload' }
+        })
       expect(Array.from(new Uint8Array(init.body as ArrayBuffer))).toEqual([
         index,
         2,
@@ -61,7 +69,11 @@ function transport(
         }
       })
     }
-    expect(init?.redirect).toBe('error')
+    if (options.redirectDownload)
+      return new Response(null, {
+        status: 302,
+        headers: { Location: 'https://untrusted.example/file' }
+      })
     return new Response(
       new Uint8Array(options.oversized ? [index, 2, 3, 4] : [index, 2, 3])
     )
@@ -89,7 +101,9 @@ describe('attachment publication', () => {
     { oversized: true },
     { tokenHost: 'attacker.test' },
     { badReceipt: true },
-    { itemError: true }
+    { itemError: true },
+    { redirectDownload: true },
+    { redirectUpload: true }
   ])('rejects invalid upstream copies: %j', async (options) => {
     await expect(
       copyAttachmentAssets(config, 'page-fixture', files, transport(options))
