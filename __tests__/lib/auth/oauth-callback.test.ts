@@ -85,7 +85,7 @@ async function callback(
       })
     })
   )
-  const payload = await start.json()
+  const payload = (await start.json()) as { url: string }
   const state = new URL(payload.url).searchParams.get('state')!
   const cookies = start.headers
     .getSetCookie()

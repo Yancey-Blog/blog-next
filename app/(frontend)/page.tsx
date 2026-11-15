@@ -10,8 +10,11 @@ import {
   HomeHeroSkeleton,
   HomeOpenSourceSkeleton
 } from '@/components/home-skeletons'
-import { SettingsService } from '@/lib/services/settings.service'
-import { getQueryClient, trpc } from '@/lib/trpc/server'
+import { getHomeData } from '@/lib/services/home.service'
+
+// This page contains only public data. Avoid session-aware tRPC context so
+// Workers Cache can reuse the document and RSC response for a minute.
+export const revalidate = 60
 
 export const metadata: Metadata = {
   title: 'Home | Yancey Blog - Thoughts, Stories & Ideas',
@@ -19,12 +22,7 @@ export const metadata: Metadata = {
     'Welcome to Yancey blog. Discover articles about technology, design, and everything in between. Fresh perspectives and insights from our community.'
 }
 
-const getHomeBlogs = cache(async () => {
-  const queryClient = getQueryClient()
-  return queryClient.query(
-    trpc.blog.list.queryOptions({ page: 1, pageSize: 7 })
-  )
-})
+const getHome = cache(getHomeData)
 
 export default function Home() {
   return (
@@ -43,25 +41,17 @@ export default function Home() {
 }
 
 async function HomeHeroSection() {
-  const [blogsData, heroImage] = await Promise.all([
-    getHomeBlogs(),
-    SettingsService.getHeroImage()
-  ])
+  const { totalArticles, heroImage } = await getHome()
 
-  return (
-    <HomeHero
-      totalArticles={blogsData.pagination.total}
-      heroImage={heroImage}
-    />
-  )
+  return <HomeHero totalArticles={totalArticles} heroImage={heroImage} />
 }
 
 async function HomeOpenSourceSection() {
-  const projects = await SettingsService.getOpenSourceProjects()
+  const { projects } = await getHome()
   return <HomeOpenSource projects={projects} />
 }
 
 async function HomeArticlesSection() {
-  const blogsData = await getHomeBlogs()
-  return <HomeArticles blogs={blogsData.data} />
+  const { posts } = await getHome()
+  return <HomeArticles blogs={posts} />
 }

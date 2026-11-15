@@ -1,6 +1,4 @@
 import '@/app/globals.css'
-import { Analytics } from '@vercel/analytics/next'
-import { SpeedInsights } from '@vercel/speed-insights/next'
 import type { Metadata } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
 
@@ -14,7 +12,8 @@ const geistSans = Geist({
 
 const geistMono = Geist_Mono({
   variable: '--font-geist-mono',
-  subsets: ['latin']
+  subsets: ['latin'],
+  preload: false
 })
 
 export const metadata: Metadata = {
@@ -33,14 +32,15 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        <link rel="preconnect" href="https://static.yancey.app" />
+      </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <ThemeModeProvider>
           <TRPCReactProvider>{children}</TRPCReactProvider>
         </ThemeModeProvider>
-        <SpeedInsights />
-        <Analytics />
       </body>
     </html>
   )

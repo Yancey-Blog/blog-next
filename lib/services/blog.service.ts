@@ -16,7 +16,6 @@ import { v4 as uuidv4 } from 'uuid'
 
 import { db } from '@/lib/db'
 import { blogs, type Blog, type InsertBlog } from '@/lib/db/schema'
-import { highlightHtml } from '@/lib/shiki'
 import { toContainsPattern } from '@/lib/utils'
 
 export interface AdjacentBlog {
@@ -94,10 +93,10 @@ export class BlogService {
         .limit(pageSize)
         .offset(offset),
       db
-        .select({ count: blogs.id })
+        .select({ count: count() })
         .from(blogs)
         .where(whereClause)
-        .then((result) => result.length)
+        .then(([result]) => Number(result.count))
     ])
 
     return {
@@ -202,6 +201,7 @@ export class BlogService {
     // write paths need it, so load it on demand here.
     const { blocksToContentHtml, blocksToContentMarkdown } =
       await import('@/lib/blocknote/server')
+    const { highlightHtml } = await import('@/lib/shiki')
     const blocks = JSON.parse(data.contentBlocks)
     const content = await blocksToContentHtml(blocks)
     const highlighted = await highlightHtml(content)
@@ -237,6 +237,7 @@ export class BlogService {
     if (data.contentBlocks) {
       const { blocksToContentHtml, blocksToContentMarkdown } =
         await import('@/lib/blocknote/server')
+      const { highlightHtml } = await import('@/lib/shiki')
       const blocks = JSON.parse(data.contentBlocks)
       const content = await blocksToContentHtml(blocks)
       updateData.content = content

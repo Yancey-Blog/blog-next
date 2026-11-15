@@ -42,7 +42,6 @@ function FeaturedPost({ blog }: { blog: Blog }) {
               src={blog.coverImage}
               alt={blog.title}
               fill
-              priority
               sizes="(min-width: 1536px) 1536px, 100vw"
               className="transition-transform duration-700 group-hover:scale-105"
             />

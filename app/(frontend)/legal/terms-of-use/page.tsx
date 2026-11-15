@@ -41,9 +41,10 @@ export default function TermsOfUsePage() {
       <article className="prose prose-neutral dark:prose-invert max-w-none">
         <h2 id="acceptance">I. Acceptance of Terms</h2>
         <p>
-          By accessing and using this website (yancey.app, hereinafter &quot;the
-          Site&quot;), you accept and agree to be bound by these Terms of Use.
-          If you do not agree to these terms, please do not use the Site.
+          By accessing and using this website (www.yanceyleo.com, hereinafter
+          &quot;the Site&quot;), you accept and agree to be bound by these Terms
+          of Use. If you do not agree to these terms, please do not use the
+          Site.
         </p>
         <p>
           The Owner reserves the right to update or modify these Terms of Use at

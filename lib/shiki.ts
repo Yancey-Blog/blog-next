@@ -1,11 +1,13 @@
 import * as cheerio from 'cheerio'
 import { createHighlighter } from 'shiki'
+import { createJavaScriptRegexEngine } from 'shiki/engine/javascript'
 
 let highlighter: Awaited<ReturnType<typeof createHighlighter>> | null = null
 
 export async function getShiki() {
   if (!highlighter) {
     highlighter = await createHighlighter({
+      engine: createJavaScriptRegexEngine(),
       themes: ['houston'],
       langs: [
         'html',

@@ -1,6 +1,25 @@
 # Yancey Blog
 
-A modern, full-featured personal blog CMS built with Next.js 16. Features a public frontend with parallax hero, full-text search, and animated article cards, plus a protected admin dashboard with rich post editing, real-time analytics charts, and dynamic theming.
+A personal blog CMS using the Next.js App Router API on vinext and Cloudflare Workers. Features a public frontend with parallax hero, full-text search, and animated article cards, plus a protected admin dashboard with rich post editing, real-time analytics charts, and dynamic theming.
+
+## Cloudflare deployment
+
+`cloudflare.config.ts` defines the `blog-next` Worker and the `yanceyleo.com`, `www.yanceyleo.com`, and `meiji.yanceyleo.com` domains. `yancey.app` and `www.yancey.app` are reserved for other projects; `static.yancey.app` remains the image CDN.
+
+```bash
+pnpm exec cf auth login
+pnpm build
+pnpm preview
+pnpm deploy
+```
+
+Configure production secrets in the Worker's **Settings → Variables and Secrets**, using `.env.example` as the list of names. Public `NEXT_PUBLIC_*` configuration must also be available during the build. The canonical URL is `https://www.yanceyleo.com`.
+
+The `HYPERDRIVE` binding connects to Supabase with full certificate and hostname verification. Query caching is disabled. Database clients are scoped to each Worker invocation and released when streaming completes. Local Node scripts still use `DATABASE_URL`; local Worker preview needs a Hyperdrive development connection configured with `dev.connectionString` on the binding. Do not put credentials in the committed config.
+
+The CDN uses Workers Cache, with no KV data cache or Cloudflare Images binding. Image uploads use statically imported Photon/AVIF WASM modules; Vite must resolve Photon to its `workerd` entry. Syntax highlighting uses Shiki's JavaScript engine. Native Sharp is retained for Node scripts and tests.
+
+The two Hikki CloudKit signing secrets may be added after deployment: `HIKKI_CLOUDKIT_KEY_ID` and `HIKKI_CLOUDKIT_PRIVATE_KEY_BASE64`. Their absence does not prevent deployment; Hikki moderation needs them before use.
 
 ## Features
 
@@ -161,7 +180,7 @@ Copy `.env.example` and fill in all values:
 DATABASE_URL=                    # Supabase PostgreSQL connection string
 
 # App
-NEXT_PUBLIC_APP_URL=             # e.g. https://yancey.app
+NEXT_PUBLIC_APP_URL=             # e.g. https://www.yanceyleo.com
 
 # Auth
 BETTER_AUTH_SECRET=              # openssl rand -base64 32

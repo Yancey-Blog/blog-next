@@ -15,14 +15,28 @@ export function ParallaxHero({ imageUrl, children }: ParallaxHeroProps) {
   useEffect(() => {
     const el = bgRef.current
     if (!el) return
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let frame = 0
 
-    const handleScroll = () => {
-      const scrollY = window.scrollY
-      el.style.transform = `translateY(${scrollY * 0.4}px)`
+    const update = () => {
+      frame = 0
+      el.style.transform = reducedMotion.matches
+        ? ''
+        : `translateY(${Math.min(window.scrollY, window.innerHeight) * 0.4}px)`
     }
 
+    const handleScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+
+    update()
     window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => window.removeEventListener('scroll', handleScroll)
+    reducedMotion.addEventListener('change', handleScroll)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', handleScroll)
+      reducedMotion.removeEventListener('change', handleScroll)
+    }
   }, [])
 
   return (

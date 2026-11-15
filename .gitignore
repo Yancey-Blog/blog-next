@@ -32,6 +32,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env
+.env.local
 
 # vercel
 .vercel
@@ -52,3 +53,13 @@ public/fallback-*.js.map
 
 # Local DB backups (contain post content — do not commit)
 backups/
+.env*
+/dist/
+.vinext/
+.cloudflare/
+
+.dev.vars*
+
+.wrangler/
+
+!.env.example

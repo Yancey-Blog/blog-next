@@ -333,7 +333,11 @@ SENTRY_PROJECT=                              # Sentry project slug (optional)
 - **Card layout**: Each article card displays cover image, tags, title, summary, author, and stats
 - **Glitch effect**: Custom CSS animation for hero text (data-attribute driven)
 
-**Blog listing** (`app/(frontend)/post/page.tsx`):
+**Blog listing** (`app/(frontend)/post/(list)/page.tsx`):
+
+- The `(list)` route group keeps its loading boundary exclusive to `/post`.
+  Keep `post/loading.tsx` absent: a loading boundary there also wraps `[id]`
+  and makes detail navigation briefly show the list skeleton.
 
 - **Search functionality**: Full-text search with enhanced UI (rounded search bar)
 - **Grid layout**: 3-column responsive grid (12 posts per page)

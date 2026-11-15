@@ -1,6 +1,9 @@
 import { drizzle } from 'drizzle-orm/postgres-js'
 import postgres from 'postgres'
 
+import { workerConnectionString } from '@/lib/db/connection'
+
+import { databaseRequest } from './request'
 import * as schema from './schema'
 
 if (!process.env.DATABASE_URL) {
@@ -37,4 +40,25 @@ const client =
   })
 globalForDb.__dbClient = client
 
-export const db = drizzle({ client, schema })
+const nodeDatabase = drizzle({ client, schema })
+export const db = new Proxy(nodeDatabase, {
+  get(target, property) {
+    const state = databaseRequest.getStore()
+    if (process.env.WORKER_RUNTIME === 'cloudflare' && !state) {
+      throw new Error('Database accessed outside Worker request scope')
+    }
+    if (state && !state.db) {
+      const scoped = postgres(workerConnectionString(), {
+        max: 1,
+        prepare: false,
+        max_pipeline: 1,
+        fetch_types: false
+      })
+      state.db = drizzle({ client: scoped, schema })
+      state.close = () => scoped.end({ timeout: 5 })
+    }
+    const database = state?.db ?? target
+    const value = Reflect.get(database, property)
+    return typeof value === 'function' ? value.bind(database) : value
+  }
+})

@@ -10,10 +10,7 @@ import * as schema from '@/lib/db/schema'
 import { adminDatabaseHooks, assertAdminIdentity } from './provisioning'
 
 const publicAppURL = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
-const authBaseURL =
-  process.env.VERCEL_ENV === 'production'
-    ? 'https://www.yanceyleo.com'
-    : process.env.BETTER_AUTH_URL || publicAppURL
+const authBaseURL = process.env.BETTER_AUTH_URL || publicAppURL
 
 const trustedOrigins = [
   'https://appleid.apple.com',
@@ -22,9 +19,7 @@ const trustedOrigins = [
   publicAppURL.replace('://www.', '://'),
   publicAppURL.replace('://', '://www.'),
   'https://yanceyleo.com',
-  'https://www.yanceyleo.com',
-  'https://yancey.app',
-  'https://www.yancey.app'
+  'https://www.yanceyleo.com'
 ]
 
 // Generate the client secret JWT required for 'Sign in with Apple'.

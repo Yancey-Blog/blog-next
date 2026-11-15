@@ -4,7 +4,7 @@ const driver = vi.hoisted(() => ({
   create: vi.fn<(...args: unknown[]) => object>(() => ({}))
 }))
 vi.mock('postgres', () => ({ default: driver.create }))
-vi.mock('drizzle-orm/postgres-js', () => ({ drizzle: vi.fn() }))
+vi.mock('drizzle-orm/postgres-js', () => ({ drizzle: vi.fn(() => ({})) }))
 
 const runtime = globalThis as typeof globalThis & { __dbClient?: unknown }
 

@@ -21,7 +21,10 @@ export async function POST(req: Request) {
     return new Response('Unauthorized', { status: 401 })
   }
 
-  const { messages, toolDefinitions } = await req.json()
+  const { messages, toolDefinitions } = (await req.json()) as {
+    messages: Parameters<typeof injectDocumentStateMessages>[0]
+    toolDefinitions: Parameters<typeof toolDefinitionsToToolSet>[0]
+  }
 
   const result = streamText({
     model: openai(await SettingsService.getAIModel()),

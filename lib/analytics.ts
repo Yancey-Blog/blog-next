@@ -5,8 +5,6 @@
  * to Google Analytics (GA4) or Google Tag Manager (GTM)
  */
 
-import { sendGAEvent } from '@next/third-parties/google'
-
 /**
  * Send a custom event to analytics
  */
@@ -14,7 +12,17 @@ export function trackEvent(
   eventName: string,
   parameters?: Record<string, unknown>
 ) {
-  sendGAEvent({ event: eventName, ...parameters })
+  if (typeof window === 'undefined') return
+  const gtag = (
+    window as Window & {
+      gtag?: (
+        command: string,
+        event: string,
+        parameters?: Record<string, unknown>
+      ) => void
+    }
+  ).gtag
+  gtag?.('event', eventName, parameters)
 }
 
 /**

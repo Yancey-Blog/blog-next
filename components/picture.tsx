@@ -1,4 +1,5 @@
 import type { ComponentProps } from 'react'
+import { preload } from 'react-dom'
 
 import { buildSources } from '@/lib/images/derivatives'
 import { cn } from '@/lib/utils'
@@ -37,6 +38,20 @@ export function Picture({
   ...rest
 }: PictureProps) {
   const derived = buildSources(src)
+
+  if (priority) {
+    preload(src, {
+      as: 'image',
+      fetchPriority: 'high',
+      ...(derived && !disableDerivatives
+        ? {
+            type: 'image/avif',
+            imageSrcSet: derived.avifSrcSet,
+            imageSizes: sizes
+          }
+        : {})
+    })
+  }
 
   return (
     // display: contents keeps the <img> laid out as if it were a direct child.

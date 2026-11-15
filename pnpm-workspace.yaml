@@ -12,6 +12,7 @@ allowBuilds:
   esbuild: true
   sharp: true
   unrs-resolver: true
+  workerd: true
 minimumReleaseAgeExclude:
   - react-fluid-toc
   - '@oxfmt/binding-android-arm-eabi@0.64.0'
