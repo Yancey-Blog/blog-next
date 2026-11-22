@@ -3,12 +3,11 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef } from 'react'
 
 import { BlogListTable } from '@/components/blog-list-table'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { useDebounce } from '@/lib/hooks/use-debounce'
 import { useTRPC } from '@/lib/trpc/client'
 
 type StatusFilter = 'all' | 'published' | 'draft'
@@ -20,51 +19,66 @@ export default function BlogManagementPage() {
   const searchParams = useSearchParams()
 
   // Read values directly from URL (single source of truth)
-  const page = Number(searchParams.get('page')) || 1
-  const pageSize = 10
-  const [searchQuery, setSearchQuery] = useState(
-    searchParams.get('search') || ''
+  const requestedPage = Number(searchParams.get('page'))
+  const page =
+    Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1
+  const requestedPageSize = Number(searchParams.get('pageSize'))
+  const pageSize =
+    Number.isInteger(requestedPageSize) &&
+    requestedPageSize > 0 &&
+    requestedPageSize <= 100
+      ? requestedPageSize
+      : 10
+  const searchQuery = searchParams.get('search') || ''
+  const requestedStatus = searchParams.get('status')
+  const statusFilter: StatusFilter =
+    requestedStatus === 'published' || requestedStatus === 'draft'
+      ? requestedStatus
+      : 'all'
+  const queryString = searchParams.toString()
+  const searchTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined
   )
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>(
-    (searchParams.get('status') as StatusFilter) || 'all'
-  )
+  const pendingSearch = useRef<string | undefined>(undefined)
 
-  // Debounce search query to avoid too many requests
-  const debouncedSearchQuery = useDebounce(searchQuery.trim(), 500)
-
-  // Update URL when search or filter changes (reset to page 1)
+  // Navigation (including Back/Forward) cancels an unfinished search. Mounting
+  // must never rewrite the URL: pagination links can remount this page.
   useEffect(() => {
-    const params = new URLSearchParams(searchParams.toString())
+    pendingSearch.current = undefined
+    return () => clearTimeout(searchTimer.current)
+  }, [queryString])
 
-    // Reset to page 1 when search or filter changes
+  function updateFilters(changes: Record<string, string>) {
+    clearTimeout(searchTimer.current)
+    const params = new URLSearchParams(queryString)
+    if (pendingSearch.current !== undefined) {
+      changes = { search: pendingSearch.current, ...changes }
+    }
+    for (const [key, value] of Object.entries(changes)) {
+      if (value) params.set(key, value)
+      else params.delete(key)
+    }
+    if (params.toString() === queryString) return
+
+    // Only user edits reset pagination, never mounting or following a page link.
     params.delete('page')
+    const query = params.toString()
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false })
+  }
 
-    if (debouncedSearchQuery) {
-      params.set('search', debouncedSearchQuery)
-    } else {
-      params.delete('search')
-    }
-
-    if (statusFilter !== 'all') {
-      params.set('status', statusFilter)
-    } else {
-      params.delete('status')
-    }
-
-    const newUrl = params.toString()
-      ? `${pathname}?${params.toString()}`
-      : pathname
-
-    router.replace(newUrl, { scroll: false })
-    // Only run when search or filter changes, NOT when searchParams changes
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debouncedSearchQuery, statusFilter])
+  function handleSearchChange(query: string) {
+    pendingSearch.current = query.trim()
+    clearTimeout(searchTimer.current)
+    searchTimer.current = setTimeout(() => {
+      updateFilters({ search: query.trim() })
+    }, 500)
+  }
 
   const { data, isLoading, isFetching } = useQuery({
     ...trpc.blog.listAdmin.queryOptions({
       page,
       pageSize,
-      search: debouncedSearchQuery || undefined,
+      search: searchQuery.trim() || undefined,
       published:
         statusFilter === 'all'
           ? undefined
@@ -140,8 +154,12 @@ export default function BlogManagementPage() {
         pagination={pagination}
         searchQuery={searchQuery}
         statusFilter={statusFilter}
-        onSearchChange={setSearchQuery}
-        onStatusFilterChange={setStatusFilter}
+        pageSize={pageSize}
+        onSearchChange={handleSearchChange}
+        onStatusFilterChange={(filter) =>
+          updateFilters({ status: filter === 'all' ? '' : filter })
+        }
+        onPageSizeChange={(size) => updateFilters({ pageSize: String(size) })}
         isFetching={isFetching}
       />
     </div>
