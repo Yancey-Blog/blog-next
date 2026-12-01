@@ -83,7 +83,7 @@ export function HomeHero({
       </div>
 
       {/* Keep the initial screen visible before hydration. */}
-      <div className="absolute bottom-8 left-1/2 z-10 -translate-x-1/2">
+      <div className="absolute bottom-(--mobile-navigation-space) left-1/2 z-10 -translate-x-1/2 lg:bottom-8">
         <ChevronDown className="h-5 w-5 text-white/40" />
       </div>
     </ParallaxHero>

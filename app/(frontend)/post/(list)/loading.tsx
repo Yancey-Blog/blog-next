@@ -6,7 +6,7 @@ export default function BlogListLoading() {
       role="status"
       aria-label="Loading articles"
       aria-busy="true"
-      className="container mx-auto px-4 pt-24 pb-12"
+      className="frontend-page container mx-auto pb-12 lg:pt-24"
     >
       <div className="mb-12 flex flex-col items-center gap-4">
         <Skeleton className="h-12 w-72 max-w-full" />

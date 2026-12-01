@@ -1,11 +1,14 @@
 'use client'
 
 import { motion } from 'framer-motion'
+import { House, Library, UserRound } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useLayoutEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState, type CSSProperties } from 'react'
+
+import { MobileNavigationSlot } from './mobile-navigation-slot'
 
 interface FrontendHeaderClientProps {
   children: React.ReactNode
@@ -52,6 +55,28 @@ function PawIcon({ className }: { className?: string }) {
   )
 }
 
+const navigationLinks = [
+  { href: '/', label: 'Home', Icon: House },
+  { href: '/post', label: 'Articles', Icon: Library },
+  {
+    href: '/post/7891c3aa-c292-4a3a-9e34-9434d69fe21d',
+    label: 'About',
+    Icon: UserRound
+  },
+  { href: MEIJI_HREF, label: 'Meiji', Icon: PawIcon }
+]
+
+function navigationCurrent(pathname: string, href: string) {
+  if (pathname === href) return 'page'
+  if (
+    href === '/post' &&
+    pathname.startsWith('/post/') &&
+    !navigationLinks.some((link) => link.href === pathname)
+  ) {
+    return 'location'
+  }
+}
+
 export function FrontendHeaderClient({ children }: FrontendHeaderClientProps) {
   const [isScrolled, setIsScrolled] = useState(false)
   const [mounted, setMounted] = useState(false)
@@ -75,7 +100,7 @@ export function FrontendHeaderClient({ children }: FrontendHeaderClientProps) {
     // Use rAF to avoid synchronous setState in effect body
     const rafId = requestAnimationFrame(handleMount)
 
-    window.addEventListener('scroll', handleScroll)
+    window.addEventListener('scroll', handleScroll, { passive: true })
     return () => {
       cancelAnimationFrame(rafId)
       window.removeEventListener('scroll', handleScroll)
@@ -148,68 +173,81 @@ export function FrontendHeaderClient({ children }: FrontendHeaderClientProps) {
   )
 
   return (
-    <header
-      style={{
-        transition: suppressTransition ? 'none' : HEADER_TRANSITION,
-        boxShadow: isScrolled ? SHADOW_ON : SHADOW_OFF
-      }}
-      className={`fixed inset-x-0 z-50 mx-auto ${
+    <div
+      style={
+        {
+          '--header-transition': suppressTransition
+            ? 'none'
+            : HEADER_TRANSITION,
+          '--header-shadow': isScrolled ? SHADOW_ON : SHADOW_OFF
+        } as CSSProperties
+      }
+      className={`frontend-navigation fixed z-50 lg:inset-x-0 lg:mx-auto lg:[box-shadow:var(--header-shadow)] lg:[transition:var(--header-transition)] ${
         isScrolled
-          ? 'supports-backdrop-filter:bg-background/70 top-4 w-[calc(100%-2rem)] max-w-5xl rounded-[28px] backdrop-blur'
+          ? 'lg:supports-backdrop-filter:bg-background/70 lg:top-4 lg:w-[calc(100%-2rem)] lg:max-w-5xl lg:rounded-[28px] lg:backdrop-blur'
           : isTransparent
-            ? 'top-0 w-full rounded-none bg-transparent'
-            : 'supports-backdrop-filter:bg-background/70 top-0 w-full rounded-none backdrop-blur'
+            ? 'lg:top-0 lg:w-full'
+            : 'lg:supports-backdrop-filter:bg-background/70 lg:top-0 lg:w-full lg:backdrop-blur'
       }`}
     >
       <div
-        className={`relative container mx-auto flex items-center justify-between ${
-          suppressTransition ? '' : 'transition-all duration-300'
-        } ${isScrolled ? 'h-14 px-6' : 'h-16 px-4'}`}
+        className={`frontend-navigation-inner relative flex items-center lg:container lg:mx-auto lg:justify-between ${
+          suppressTransition ? '' : 'lg:transition-all lg:duration-300'
+        } ${isScrolled ? 'lg:h-14 lg:px-6' : 'lg:h-16 lg:px-4'}`}
       >
-        <motion.div
-          layout="position"
-          transition={suppressTransition ? { duration: 0 } : undefined}
-          className="flex items-center gap-6"
-        >
-          {!isScrolled && logo}
-          <motion.nav
+        <header className="hidden lg:block">
+          <motion.div
             layout="position"
             transition={suppressTransition ? { duration: 0 } : undefined}
-            className="hidden items-center gap-6 text-sm md:flex"
+            className="flex items-center gap-6"
           >
-            <Link href="/" className={`transition-colors ${linkColorClass}`}>
-              Home
-            </Link>
-            <Link
-              href="/post"
-              className={`transition-colors ${linkColorClass}`}
+            {!isScrolled && logo}
+            <motion.nav
+              aria-label="Primary"
+              layout="position"
+              transition={suppressTransition ? { duration: 0 } : undefined}
+              className="flex items-center gap-6 text-sm"
             >
-              Articles
-            </Link>
-            <Link
-              href="/post/7891c3aa-c292-4a3a-9e34-9434d69fe21d"
-              className={`transition-colors ${linkColorClass}`}
-            >
-              About
-            </Link>
-            <Link
-              href={MEIJI_HREF}
-              className={`group flex items-center gap-1.5 transition-colors ${linkColorClass}`}
-            >
-              <PawIcon className="h-3.5 w-3.5 transition-transform duration-300 group-hover:scale-125 group-hover:-rotate-12" />
-              Meiji
-            </Link>
-          </motion.nav>
-        </motion.div>
+              {navigationLinks.map(({ href, label }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  aria-current={navigationCurrent(pathname, href)}
+                  className={`group flex items-center gap-1.5 transition-colors ${linkColorClass}`}
+                >
+                  {href === MEIJI_HREF && (
+                    <PawIcon className="h-3.5 w-3.5 transition-transform duration-300 group-hover:scale-125 group-hover:-rotate-12" />
+                  )}
+                  {label}
+                </Link>
+              ))}
+            </motion.nav>
+          </motion.div>
 
-        {isScrolled && (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-            <div className="pointer-events-auto">{logo}</div>
-          </div>
-        )}
+          {isScrolled && (
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+              <div className="pointer-events-auto">{logo}</div>
+            </div>
+          )}
+        </header>
 
-        <div className="flex items-center gap-4">{children}</div>
+        <nav className="mobile-navigation-tabs lg:hidden" aria-label="Primary">
+          {navigationLinks.map(({ href, label, Icon }) => (
+            <Link
+              key={href}
+              href={href}
+              aria-current={navigationCurrent(pathname, href)}
+              className="mobile-navigation-tab"
+            >
+              <Icon className="size-5" aria-hidden />
+              {label}
+            </Link>
+          ))}
+          <MobileNavigationSlot />
+        </nav>
+
+        {children}
       </div>
-    </header>
+    </div>
   )
 }

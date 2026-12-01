@@ -1,87 +1,90 @@
 'use client'
 
-import { ChevronRight } from 'lucide-react'
+import { useReducedMotion } from 'framer-motion'
+import { ListTree, X } from 'lucide-react'
 import { useState, type CSSProperties } from 'react'
 import { FluidToc, type TocItem } from 'react-fluid-toc'
 
-import { cn } from '@/lib/utils'
+import { MobileNavigationAction } from './mobile-navigation-slot'
+import {
+  Popover,
+  PopoverContent,
+  PopoverTitle,
+  PopoverTrigger
+} from './ui/popover'
 
-interface BlogTocProps {
-  /** Headings extracted on the server (see lib/blocknote/extract-toc). */
-  items?: TocItem[]
-}
-
-// Fixed header height the smooth-scroll target should clear.
-const SCROLL_OFFSET = 96
-
-// Map react-fluid-toc's theme variables onto the blog's OKLCH design tokens,
-// and make the outline its own scroll container (so its auto-scroll works).
 const tocStyle = {
-  maxHeight: 'calc(100vh - 10rem)',
-  overflowY: 'auto',
   '--fluid-toc-rail': 'var(--border)',
   '--fluid-toc-accent': 'var(--primary)',
   '--fluid-toc-muted': 'var(--muted-foreground)',
   '--fluid-toc-active': 'var(--primary)'
 } as CSSProperties
 
-export function BlogToc({ items }: BlogTocProps) {
-  const [isOpen, setIsOpen] = useState(false)
+export function BlogToc({ items }: { items: TocItem[] }) {
+  const [open, setOpen] = useState(false)
+  const reduceMotion = useReducedMotion()
 
-  if (!items || items.length === 0) return null
+  if (items.length === 0) return null
 
   return (
     <>
-      {/* Mobile TOC toggle */}
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className="border-border bg-card hover:bg-accent fixed top-20 right-4 z-40 rounded-lg border p-3 shadow-lg transition-colors xl:hidden"
-        aria-label="Toggle Table of Contents"
-      >
-        <ChevronRight
-          className={cn('h-5 w-5 transition-transform', isOpen && 'rotate-90')}
-        />
-      </button>
+      <Popover open={open} onOpenChange={setOpen}>
+        <MobileNavigationAction>
+          <PopoverTrigger
+            className="mobile-navigation-tab lg:hidden"
+            aria-label="Table of contents"
+          >
+            <ListTree className="size-5" aria-hidden />
+            Contents
+          </PopoverTrigger>
+        </MobileNavigationAction>
 
-      {/* Mobile overlay */}
-      {isOpen && (
-        <div
-          className="bg-background/80 fixed inset-0 z-30 backdrop-blur-sm xl:hidden"
-          onClick={() => setIsOpen(false)}
-        />
-      )}
+        <PopoverTrigger
+          className="bg-card fixed top-20 right-4 z-40 hidden size-11 place-items-center rounded-lg border shadow-lg lg:grid xl:hidden"
+          aria-label="Table of contents"
+        >
+          <ListTree className="size-5" aria-hidden />
+        </PopoverTrigger>
 
-      <aside
-        className={cn(
-          'fixed right-4 top-24 z-40 w-64 p-4',
-          // Mobile drawer keeps a surface; desktop is borderless like the docs layout.
-          'rounded-lg border border-border bg-card shadow-lg',
-          'xl:rounded-none xl:border-0 xl:bg-transparent xl:p-0 xl:shadow-none',
-          // Desktop: sticky inside the content column so it releases before the footer.
-          'xl:sticky xl:right-auto xl:top-24 xl:z-auto xl:self-start',
-          'hidden transition-transform duration-300 xl:block',
-          isOpen
-            ? 'block translate-x-0'
-            : 'translate-x-[calc(100%+1rem)] xl:translate-x-0'
-        )}
-      >
+        <PopoverContent
+          side="top"
+          sideOffset={14}
+          align="end"
+          className="max-h-[min(65dvh,var(--available-height))] w-[min(22rem,var(--available-width))] gap-0 rounded-2xl px-4 pt-1 pb-3 motion-reduce:animate-none xl:hidden"
+        >
+          <div className="flex shrink-0 items-center justify-between">
+            <PopoverTitle className="font-semibold">On this page</PopoverTitle>
+            <button
+              type="button"
+              className="text-muted-foreground active:bg-muted grid size-11 place-items-center rounded-full"
+              aria-label="Close table of contents"
+              onClick={() => setOpen(false)}
+            >
+              <X className="size-4" aria-hidden />
+            </button>
+          </div>
+          <FluidToc
+            items={items}
+            scrollOffset={24}
+            onItemClick={() => setOpen(false)}
+            smoothScroll={!reduceMotion}
+            style={tocStyle}
+            className="no-scrollbar min-h-0 overflow-y-auto overscroll-contain"
+          />
+        </PopoverContent>
+      </Popover>
+
+      <aside className="hidden xl:sticky xl:top-24 xl:block xl:self-start">
         <h3 className="text-foreground mb-3 text-sm font-semibold tracking-wide uppercase">
           On this page
         </h3>
-
-        {/* Clicking an entry closes the mobile drawer; FluidToc still scrolls. */}
-        <div
-          onClick={(e) =>
-            (e.target as HTMLElement).closest('a') && setIsOpen(false)
-          }
-        >
-          <FluidToc
-            items={items}
-            scrollOffset={SCROLL_OFFSET}
-            className="no-scrollbar"
-            style={tocStyle}
-          />
-        </div>
+        <FluidToc
+          items={items}
+          scrollOffset={96}
+          smoothScroll={!reduceMotion}
+          className="no-scrollbar max-h-[calc(100dvh-10rem)] overflow-y-auto"
+          style={tocStyle}
+        />
       </aside>
     </>
   )

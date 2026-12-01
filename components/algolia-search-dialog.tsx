@@ -1,7 +1,7 @@
 'use client'
 
 import { liteClient as algoliasearch } from 'algoliasearch/lite'
-import { Search } from 'lucide-react'
+import { Search, X } from 'lucide-react'
 import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import {
@@ -93,7 +93,7 @@ function EmptyState() {
   )
 }
 
-function ModalContent() {
+function ModalContent({ onClose }: { onClose: () => void }) {
   const { query } = useSearchBox()
   const { results } = useInstantSearch()
 
@@ -115,7 +115,7 @@ function ModalContent() {
           placeholder="Search articles..."
           autoFocus
           classNames={{
-            root: 'flex-1',
+            root: 'min-w-0 flex-1',
             form: 'relative',
             input:
               'w-full bg-transparent text-base outline-none placeholder:text-muted-foreground',
@@ -125,6 +125,14 @@ function ModalContent() {
           }}
           ignoreCompositionEvents
         />
+        <button
+          type="button"
+          className="text-muted-foreground active:bg-muted -my-2 -mr-2 grid size-11 shrink-0 place-items-center rounded-full lg:hidden"
+          aria-label="Close search"
+          onClick={onClose}
+        >
+          <X className="size-5" aria-hidden />
+        </button>
       </div>
 
       {/* Results */}
@@ -203,7 +211,7 @@ function SearchModal({
 
       {/* Modal */}
       <div className="bg-background relative z-10 w-full max-w-xl overflow-hidden rounded-xl border shadow-2xl">
-        <ModalContent />
+        <ModalContent onClose={onClose} />
       </div>
     </div>,
     document.body

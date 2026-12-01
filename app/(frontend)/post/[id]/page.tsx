@@ -12,6 +12,7 @@ import { PostActions } from '@/components/post-actions'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { extractToc } from '@/lib/blocknote/extract-toc'
+import { wrapPostTables } from '@/lib/blocknote/wrap-post-tables'
 import { transformContentImages } from '@/lib/images/transform-html'
 import { getQueryClient, trpc } from '@/lib/trpc/server'
 import { cn } from '@/lib/utils'
@@ -35,11 +36,10 @@ export default async function BlogDetailPage({
   const storedContent = blog.highlightedContent || blog.content
   // Extract the outline on the server so the TOC renders during SSR.
   const tocItems = extractToc(storedContent)
-  // Render-time only: stored HTML keeps plain <img> tags.
-  const content = transformContentImages(storedContent)
+  const content = wrapPostTables(transformContentImages(storedContent))
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <div className="container mx-auto px-4 pt-24 pb-8">
+      <div className="frontend-page container mx-auto pb-8 lg:pt-24">
         <div
           className={cn(
             'relative grid grid-cols-1 gap-8 xl:items-start',

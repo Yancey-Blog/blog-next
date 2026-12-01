@@ -40,7 +40,7 @@ export function ParallaxHero({ imageUrl, children }: ParallaxHeroProps) {
   }, [])
 
   return (
-    <section className="relative flex min-h-screen items-center justify-center overflow-hidden">
+    <section className="relative flex min-h-svh items-center justify-center overflow-hidden pt-[max(1.5rem,env(safe-area-inset-top,0px))] pb-[calc(var(--mobile-navigation-space)+2rem)] lg:min-h-screen lg:py-0">
       <div className="absolute inset-0 -z-10">
         {/* An <img> instead of a CSS background so the hero gets AVIF/WebP
             tiers and the blur-up placeholder. It is the LCP element. */}

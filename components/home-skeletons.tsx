@@ -6,7 +6,7 @@ export function HomeHeroSkeleton() {
       role="status"
       aria-label="Loading homepage introduction"
       aria-busy="true"
-      className="relative flex min-h-screen items-center justify-center overflow-hidden bg-neutral-950 px-4 pt-20"
+      className="relative flex min-h-svh items-center justify-center overflow-hidden bg-neutral-950 px-4 py-12 lg:min-h-screen lg:pt-20 lg:pb-0"
     >
       <div className="flex w-full max-w-4xl flex-col items-center gap-8">
         <Skeleton className="h-7 w-64 rounded-full bg-white/15" />

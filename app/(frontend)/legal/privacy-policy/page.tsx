@@ -21,7 +21,7 @@ const sections = [
 
 export default function PrivacyPolicyPage() {
   return (
-    <div className="container mx-auto max-w-3xl px-4 pt-28 pb-16">
+    <div className="frontend-page container mx-auto max-w-3xl pb-16 lg:pt-28">
       <h1 className="mb-2 text-4xl font-bold tracking-tight">Privacy Policy</h1>
       <p className="text-muted-foreground mb-10 text-sm">
         Last updated: November 7, 2026

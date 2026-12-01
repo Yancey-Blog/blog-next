@@ -1,10 +1,17 @@
 import '@/app/globals.css'
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 
 import { FrontendFooter } from '@/components/frontend-footer'
 import { FrontendHeader } from '@/components/frontend-header'
 import { GoogleAnalytics } from '@/components/google-analytics'
+import { MobileNavigationProvider } from '@/components/mobile-navigation-slot'
 import { Toaster } from '@/components/ui/toast'
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover'
+}
 
 export const metadata: Metadata = {
   title: {
@@ -51,8 +58,10 @@ export default function Layout({
   return (
     <>
       <GoogleAnalytics />
-      <FrontendHeader />
-      {children}
+      <MobileNavigationProvider>
+        <FrontendHeader />
+        {children}
+      </MobileNavigationProvider>
       <FrontendFooter />
       <Toaster />
     </>

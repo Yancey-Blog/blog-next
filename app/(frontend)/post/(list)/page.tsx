@@ -37,7 +37,7 @@ export default async function BlogsPage({
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <div className="container mx-auto px-4 pt-24 pb-12">
+      <div className="frontend-page container mx-auto pb-12 lg:pt-24">
         <div className="mb-12 text-center">
           <h1 className="mb-4 text-5xl font-bold tracking-tight">
             Discover Stories

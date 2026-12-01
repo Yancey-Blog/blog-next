@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 
 export default function TermsOfUsePage() {
   return (
-    <div className="container mx-auto max-w-3xl px-4 pt-28 pb-16">
+    <div className="frontend-page container mx-auto max-w-3xl pb-16 lg:pt-28">
       <h1 className="mb-2 text-4xl font-bold tracking-tight">Terms of Use</h1>
       <p className="text-muted-foreground mb-10 text-sm">
         Last updated: March 3, 2022

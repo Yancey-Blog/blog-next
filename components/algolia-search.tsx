@@ -76,14 +76,14 @@ function SearchTrigger() {
         onFocus={() => {
           void loadSearch().catch(() => {})
         }}
-        className="bg-muted/40 text-muted-foreground hover:bg-muted hover:text-foreground flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition-colors select-none"
+        className="frontend-search-trigger lg:bg-muted/40 lg:text-muted-foreground lg:hover:bg-muted lg:hover:text-foreground flex shrink-0 items-center justify-center rounded-full text-sm select-none lg:gap-2 lg:border lg:px-3 lg:py-1.5 lg:transition-colors"
         aria-label="Search"
         aria-haspopup="dialog"
         aria-expanded={open}
       >
-        <Search className="h-4 w-4" />
-        <span className="hidden sm:inline">Search...</span>
-        <Kbd>⌘K</Kbd>
+        <Search className="size-5 lg:size-4" aria-hidden />
+        <span className="hidden lg:inline">Search...</span>
+        <Kbd className="hidden lg:inline-flex">⌘K</Kbd>
       </button>
       {open &&
         (Dialog ? (
@@ -91,7 +91,7 @@ function SearchTrigger() {
         ) : (
           <div
             role={failed ? 'alert' : 'status'}
-            className="bg-background fixed top-20 right-4 z-50 rounded-lg border p-3 text-sm shadow-sm"
+            className="bg-background pointer-events-auto fixed right-4 bottom-(--mobile-navigation-space) left-4 z-50 rounded-lg border p-3 text-sm shadow-sm lg:top-20 lg:bottom-auto lg:left-auto"
           >
             {failed
               ? 'Search could not load. Close and try again.'

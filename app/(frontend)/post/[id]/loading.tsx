@@ -6,7 +6,7 @@ export default function BlogDetailLoading() {
       role="status"
       aria-label="Loading article"
       aria-busy="true"
-      className="container mx-auto px-4 pt-24 pb-8"
+      className="frontend-page container mx-auto pb-8 lg:pt-24"
     >
       <div className="relative grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_16rem] xl:items-start">
         <article className="mx-auto w-full max-w-4xl min-w-0">
