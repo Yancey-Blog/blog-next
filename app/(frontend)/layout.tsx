@@ -4,7 +4,6 @@ import type { Metadata, Viewport } from 'next'
 import { FrontendFooter } from '@/components/frontend-footer'
 import { FrontendHeader } from '@/components/frontend-header'
 import { GoogleAnalytics } from '@/components/google-analytics'
-import { MobileNavigationProvider } from '@/components/mobile-navigation-slot'
 import { Toaster } from '@/components/ui/toast'
 
 export const viewport: Viewport = {
@@ -58,10 +57,8 @@ export default function Layout({
   return (
     <>
       <GoogleAnalytics />
-      <MobileNavigationProvider>
-        <FrontendHeader />
-        {children}
-      </MobileNavigationProvider>
+      <FrontendHeader />
+      {children}
       <FrontendFooter />
       <Toaster />
     </>

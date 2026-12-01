@@ -5,7 +5,6 @@ import { ListTree, X } from 'lucide-react'
 import { useState, type CSSProperties } from 'react'
 import { FluidToc, type TocItem } from 'react-fluid-toc'
 
-import { MobileNavigationAction } from './mobile-navigation-slot'
 import {
   Popover,
   PopoverContent,
@@ -29,16 +28,6 @@ export function BlogToc({ items }: { items: TocItem[] }) {
   return (
     <>
       <Popover open={open} onOpenChange={setOpen}>
-        <MobileNavigationAction>
-          <PopoverTrigger
-            className="mobile-navigation-tab lg:hidden"
-            aria-label="Table of contents"
-          >
-            <ListTree className="size-5" aria-hidden />
-            Contents
-          </PopoverTrigger>
-        </MobileNavigationAction>
-
         <PopoverTrigger
           className="bg-card fixed top-20 right-4 z-40 hidden size-11 place-items-center rounded-lg border shadow-lg lg:grid xl:hidden"
           aria-label="Table of contents"
@@ -50,7 +39,7 @@ export function BlogToc({ items }: { items: TocItem[] }) {
           side="top"
           sideOffset={14}
           align="end"
-          className="max-h-[min(65dvh,var(--available-height))] w-[min(22rem,var(--available-width))] gap-0 rounded-2xl px-4 pt-1 pb-3 motion-reduce:animate-none xl:hidden"
+          className="hidden max-h-[min(65dvh,var(--available-height))] w-[min(22rem,var(--available-width))] gap-0 rounded-2xl px-4 pt-1 pb-3 motion-reduce:animate-none lg:flex xl:hidden"
         >
           <div className="flex shrink-0 items-center justify-between">
             <PopoverTitle className="font-semibold">On this page</PopoverTitle>

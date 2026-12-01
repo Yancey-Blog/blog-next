@@ -8,8 +8,6 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useLayoutEffect, useState, type CSSProperties } from 'react'
 
-import { MobileNavigationSlot } from './mobile-navigation-slot'
-
 interface FrontendHeaderClientProps {
   children: React.ReactNode
 }
@@ -243,7 +241,6 @@ export function FrontendHeaderClient({ children }: FrontendHeaderClientProps) {
               {label}
             </Link>
           ))}
-          <MobileNavigationSlot />
         </nav>
 
         {children}

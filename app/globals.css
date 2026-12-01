@@ -251,7 +251,7 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    .mobile-navigation-tab:is([aria-current], [aria-expanded='true'], :active) {
+    .mobile-navigation-tab:is([aria-current], :active) {
       background-color: color-mix(
         in oklab,
         var(--navigation-accent) 12%,
