@@ -10,10 +10,12 @@ A personal blog CMS using the Next.js App Router API on vinext and Cloudflare Wo
 pnpm exec cf auth login
 pnpm build
 pnpm preview
-pnpm deploy
+pnpm run deploy
 ```
 
-Configure production secrets in the Worker's **Settings → Variables and Secrets**, using `.env.example` as the list of names. Public `NEXT_PUBLIC_*` configuration must also be available during the build. The canonical URL is `https://www.yanceyleo.com`.
+For Cloudflare Workers Builds, leave **Build command** empty and set **Deploy command** to `pnpm run deploy`. If Preview builds are enabled, set **Preview command** to `pnpm exec vinext-cloudflare previews deploy`. Workers Builds picks up the Node.js version from `.node-version` and the pnpm version from `package.json`.
+
+Configure production secrets in the Worker's **Settings → Variables and Secrets**, using `.env.example` as the list of names. Add public `NEXT_PUBLIC_*` values to **Settings → Build → Build variables and secrets** so Workers Builds can inline them into the client bundle. The canonical URL is `https://www.yanceyleo.com`.
 
 The `HYPERDRIVE` binding connects to Supabase with full certificate and hostname verification. Query caching is disabled. Database clients are scoped to each Worker invocation and released when streaming completes. Local Node scripts still use `DATABASE_URL`; local Worker preview needs a Hyperdrive development connection configured with `dev.connectionString` on the binding. Do not put credentials in the committed config.
 
@@ -70,7 +72,7 @@ The two Hikki CloudKit signing secrets may be added after deployment: `HIKKI_CLO
 
 ## Prerequisites
 
-- Node.js 20+ (or pnpm / bun)
+- Node.js and pnpm versions pinned in `.node-version` and `package.json`
 - PostgreSQL database — [Supabase](https://neon.tech) recommended
 - AWS S3 bucket for image uploads
 - Algolia account for search
