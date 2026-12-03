@@ -36,6 +36,8 @@ let encoder:
   | undefined
 function avifEncoder() {
   return (encoder ??= createAvifEncoder({
+    // Skip Emscripten's URL resolution. instantiateWasm uses the bundled module.
+    locateFile: (path: string) => path,
     instantiateWasm(
       imports: WebAssembly.Imports,
       ready: (instance: WebAssembly.Instance) => void
