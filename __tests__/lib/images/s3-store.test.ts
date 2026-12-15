@@ -69,6 +69,21 @@ describe('s3ObjectStore', () => {
     expect([...body]).toEqual([1, 2, 3])
   })
 
+  it('does not buffer a source image larger than the processor accepts', async () => {
+    const transformToByteArray = vi.fn()
+    const maxBytes = 20 * 1024 * 1024
+    send.mockResolvedValue({
+      ContentLength: maxBytes + 1,
+      Body: { transformToByteArray }
+    })
+
+    await expect(s3ObjectStore.get('large.jpeg', maxBytes)).rejects.toThrow(
+      'Image must be 20 MB or smaller'
+    )
+    expect(transformToByteArray).not.toHaveBeenCalled()
+    expect(send.mock.calls[0][1].abortSignal.aborted).toBe(true)
+  })
+
   it('deletes by key', async () => {
     send.mockResolvedValue({})
     await s3ObjectStore.delete('tmp/a.jpeg')

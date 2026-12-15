@@ -16,7 +16,6 @@ export default defineConfig(({ mode }) => {
         : {},
     resolve: {
       alias: [
-        { find: /^@cf-wasm\/photon$/, replacement: '@cf-wasm/photon/workerd' },
         {
           find: '@/lib/db/connection',
           replacement: new URL(

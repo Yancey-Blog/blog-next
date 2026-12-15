@@ -21,12 +21,19 @@ const encodeKey = (key: string) =>
   key.split('/').map(encodeURIComponent).join('/')
 
 export const s3ObjectStore: ObjectStore = {
-  async get(key) {
+  async get(key, maxBytes) {
+    const abort = new AbortController()
     const response = await s3Client.send(
-      new GetObjectCommand({ Bucket: bucket(), Key: key })
+      new GetObjectCommand({ Bucket: bucket(), Key: key }),
+      { abortSignal: abort.signal }
     )
     if (!response.Body) throw new Error(`Empty S3 object: ${key}`)
-    return Buffer.from(await response.Body.transformToByteArray())
+    if (maxBytes !== undefined && (response.ContentLength ?? 0) > maxBytes) {
+      abort.abort()
+      throw new Error(`Image must be ${maxBytes / (1024 * 1024)} MB or smaller`)
+    }
+    const bytes = await response.Body.transformToByteArray()
+    return Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   },
 
   async put(key, body, contentType) {

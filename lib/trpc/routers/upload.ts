@@ -1,7 +1,11 @@
+import { TRPCError } from '@trpc/server'
 import { z } from 'zod'
 
 import { TMP_KEY_PATTERN } from '@/lib/images/derivatives'
-import { processUploadedImage } from '@/lib/images/process'
+import {
+  IMAGE_UPLOAD_MAX_BYTES,
+  processUploadedImage
+} from '@/lib/images/process'
 import { s3ObjectStore } from '@/lib/images/s3-store'
 import { generatePresignedUploadUrl } from '@/lib/s3'
 
@@ -13,11 +17,12 @@ export const uploadRouter = {
     .input(
       z.object({
         fileName: z.string(),
-        contentType: z.string()
+        contentType: z.string(),
+        fileSize: z.number().int().nonnegative().optional()
       })
     )
     .mutation(async ({ input }) => {
-      const { fileName, contentType } = input
+      const { fileName, contentType, fileSize } = input
 
       // Validate file type (images + videos for the Meiji media feed)
       const allowedTypes = [
@@ -38,6 +43,18 @@ export const uploadRouter = {
 
       const { uploadUrl, publicUrl, fileKey, needsProcessing } =
         await generatePresignedUploadUrl(fileName, contentType)
+
+      if (
+        needsProcessing &&
+        fileSize !== undefined &&
+        IMAGE_UPLOAD_MAX_BYTES !== undefined &&
+        fileSize > IMAGE_UPLOAD_MAX_BYTES
+      ) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: `Image must be ${IMAGE_UPLOAD_MAX_BYTES / (1024 * 1024)} MB or smaller`
+        })
+      }
 
       return {
         uploadUrl,

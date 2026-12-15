@@ -56,10 +56,10 @@ export function HeroImageSettings() {
     try {
       const publicUrl = await uploadFile(file)
       saveMutation.mutate({ url: publicUrl })
-    } catch {
+    } catch (error) {
       toast.add({
         type: 'error',
-        description: 'Upload failed'
+        description: error instanceof Error ? error.message : 'Upload failed'
       })
     } finally {
       setUploading(false)

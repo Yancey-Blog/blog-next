@@ -27,7 +27,8 @@ export function useUploadFile() {
       const { uploadUrl, publicUrl, fileKey, needsProcessing } =
         await getPresignedUrl({
           fileName: file.name,
-          contentType: file.type
+          contentType: file.type,
+          fileSize: file.size
         })
 
       const response = await fetch(uploadUrl, {

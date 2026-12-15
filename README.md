@@ -19,7 +19,7 @@ Configure production secrets in the Worker's **Settings → Variables and Secret
 
 The `HYPERDRIVE` binding connects to Supabase with full certificate and hostname verification. Query caching is disabled. Database clients are scoped to each Worker invocation and released when streaming completes. Local Node scripts still use `DATABASE_URL`; local Worker preview needs a Hyperdrive development connection configured with `dev.connectionString` on the binding. Do not put credentials in the committed config.
 
-The CDN uses Workers Cache, with no KV data cache or Cloudflare Images binding. Image uploads use statically imported Photon/AVIF WASM modules; Vite must resolve Photon to its `workerd` entry. Syntax highlighting uses Shiki's JavaScript engine. Native Sharp is retained for Node scripts and tests.
+The CDN uses Workers Cache. The `IMAGES` binding generates AVIF, WebP, and blur-up variants for JPEG/PNG uploads up to 20 MB. Originals and variants are stored in S3 and served from `static.yancey.app`. Syntax highlighting uses Shiki's JavaScript engine. The Node image pipeline and backfill scripts use Sharp.
 
 The two Hikki CloudKit signing secrets may be added after deployment: `HIKKI_CLOUDKIT_KEY_ID` and `HIKKI_CLOUDKIT_PRIVATE_KEY_BASE64`. Their absence does not prevent deployment; Hikki moderation needs them before use.
 

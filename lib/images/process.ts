@@ -12,9 +12,11 @@ import {
   TMP_KEY_PATTERN
 } from './derivatives'
 
+export const IMAGE_UPLOAD_MAX_BYTES: number | undefined = undefined
+
 /** The storage operations image processing needs. S3 in production, a Map in tests. */
 export interface ObjectStore {
-  get(key: string): Promise<Buffer>
+  get(key: string, maxBytes?: number): Promise<Buffer>
   put(key: string, body: Buffer, contentType: string): Promise<void>
   copy(fromKey: string, toKey: string, contentType: string): Promise<void>
   delete(key: string): Promise<void>

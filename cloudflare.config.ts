@@ -26,6 +26,7 @@ export default defineConfig({
     env: {
       ...cache.env,
       ASSETS: bindings.assets(),
+      IMAGES: bindings.images(),
       HYPERDRIVE: bindings.hyperdrive({
         id: '6ffc631d34e545c0b5ba8662eb215602'
       }),
