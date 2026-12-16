@@ -47,13 +47,15 @@ export function transformContentImages(html: string): string {
       style.join(';')
     )
     const $picture = $('<picture></picture>')
-    $picture.append(
-      $('<source>').attr({
-        type: 'image/avif',
-        srcset: sources.avifSrcSet,
-        sizes: CONTENT_IMAGE_SIZES
-      })
-    )
+    if (sources.avifSrcSet) {
+      $picture.append(
+        $('<source>').attr({
+          type: 'image/avif',
+          srcset: sources.avifSrcSet,
+          sizes: CONTENT_IMAGE_SIZES
+        })
+      )
+    }
     $picture.append(
       $('<source>').attr({
         type: 'image/webp',

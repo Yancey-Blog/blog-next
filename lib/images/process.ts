@@ -4,6 +4,7 @@ import {
   contentTypeForKey,
   derivedKey,
   finalKeyFor,
+  hasAvifDerivatives,
   lqipKey,
   LQIP_WIDTH,
   parseDimensions,
@@ -41,8 +42,8 @@ export async function readOrientedSize(
 }
 
 /**
- * Writes every tier as AVIF and WebP, then the LQIP. The LQIP is written last so
- * its existence means "this image is fully processed". Tiers follow the
+ * Writes each tier in the formats advertised by the key, then the LQIP. The
+ * LQIP is written last so it marks a fully processed image. Tiers follow the
  * dimensions in `key`; a key without dimensions gets the legacy rule. sharp
  * drops all metadata by default, so outputs carry no EXIF.
  */
@@ -53,22 +54,26 @@ export async function generateDerivatives(
 ): Promise<string[]> {
   const tiers = planTiers(parseDimensions(key)?.width ?? null)
   const written: string[] = []
+  const includeAvif = hasAvifDerivatives(key)
 
   for (const tier of tiers) {
     const resized = sharp(buffer)
       .autoOrient()
       .resize({ width: tier, withoutEnlargement: true })
       .toColourspace('srgb')
-    const [avif, webp] = await Promise.all([
-      resized.clone().avif(ENCODING.avif).toBuffer(),
-      resized.clone().webp(ENCODING.webp).toBuffer()
-    ])
-
-    const avifKey = derivedKey(key, tier, 'avif')
+    const webp = resized.clone().webp(ENCODING.webp).toBuffer()
+    if (includeAvif) {
+      const [avif] = await Promise.all([
+        resized.avif(ENCODING.avif).toBuffer(),
+        webp
+      ])
+      const avifKey = derivedKey(key, tier, 'avif')
+      await store.put(avifKey, avif, 'image/avif')
+      written.push(avifKey)
+    }
     const webpKey = derivedKey(key, tier, 'webp')
-    await store.put(avifKey, avif, 'image/avif')
-    await store.put(webpKey, webp, 'image/webp')
-    written.push(avifKey, webpKey)
+    await store.put(webpKey, await webp, 'image/webp')
+    written.push(webpKey)
   }
 
   const lqip = await sharp(buffer)

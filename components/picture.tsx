@@ -45,8 +45,8 @@ export function Picture({
       fetchPriority: 'high',
       ...(derived && !disableDerivatives
         ? {
-            type: 'image/avif',
-            imageSrcSet: derived.avifSrcSet,
+            type: derived.avifSrcSet ? 'image/avif' : 'image/webp',
+            imageSrcSet: derived.avifSrcSet ?? derived.webpSrcSet,
             imageSizes: sizes
           }
         : {})
@@ -58,7 +58,13 @@ export function Picture({
     <picture className="contents">
       {derived && !disableDerivatives && (
         <>
-          <source type="image/avif" srcSet={derived.avifSrcSet} sizes={sizes} />
+          {derived.avifSrcSet && (
+            <source
+              type="image/avif"
+              srcSet={derived.avifSrcSet}
+              sizes={sizes}
+            />
+          )}
           <source type="image/webp" srcSet={derived.webpSrcSet} sizes={sizes} />
         </>
       )}

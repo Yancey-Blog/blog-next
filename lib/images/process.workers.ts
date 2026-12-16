@@ -43,33 +43,57 @@ export async function processUploadedImage(store: ObjectStore, tmpKey: string) {
   const transposed = exif !== undefined && exif >= 5 && exif <= 8
   const width = transposed ? info.height : info.width
   const height = transposed ? info.width : info.height
-  const key = finalKeyFor(tmpKey, width, height)
+  const tiers = planTiers(width)
 
-  async function write(
-    outputKey: string,
+  async function readVariant(
     outputWidth: number,
     format: 'image/avif' | 'image/webp',
     quality: number
-  ) {
+  ): Promise<Buffer | null> {
     const result = await env.IMAGES.input(input())
       .transform({ width: outputWidth, fit: 'contain' })
       .output({ format, quality, anim: false })
     const response = result.response()
     if (!response.ok || response.headers.get('content-type') !== format) {
-      throw new Error(`Could not generate ${format} at ${outputWidth}px`)
+      await response.body?.cancel()
+      return null
     }
-    await store.put(
-      outputKey,
-      Buffer.from(await response.arrayBuffer()),
-      format
-    )
+    const body = Buffer.from(await response.arrayBuffer())
+    return body.length ? body : null
   }
 
-  for (const tier of planTiers(width)) {
-    await write(derivedKey(key, tier, 'avif'), tier, 'image/avif', 50)
-    await write(derivedKey(key, tier, 'webp'), tier, 'image/webp', 80)
+  // Images can return a different format for an AVIF request. Try the largest
+  // tier first and advertise AVIF only when every responsive tier exists.
+  const avif = new Map<number, Buffer>()
+  for (const tier of [...tiers].reverse()) {
+    const body = await readVariant(tier, 'image/avif', 50).catch(() => null)
+    if (!body) {
+      avif.clear()
+      break
+    }
+    avif.set(tier, body)
   }
-  await write(lqipKey(key), LQIP_WIDTH, 'image/webp', 30)
+  const key = finalKeyFor(tmpKey, width, height, { webpOnly: avif.size === 0 })
+
+  async function writeWebp(
+    outputKey: string,
+    outputWidth: number,
+    quality: number
+  ) {
+    const body = await readVariant(outputWidth, 'image/webp', quality)
+    if (!body) {
+      throw new Error(`Could not generate image/webp at ${outputWidth}px`)
+    }
+    await store.put(outputKey, body, 'image/webp')
+  }
+
+  for (const [tier, body] of avif) {
+    await store.put(derivedKey(key, tier, 'avif'), body, 'image/avif')
+  }
+  for (const tier of tiers) {
+    await writeWebp(derivedKey(key, tier, 'webp'), tier, 80)
+  }
+  await writeWebp(lqipKey(key), LQIP_WIDTH, 30)
   await store.copy(tmpKey, key, contentTypeForKey(key))
   await store.delete(tmpKey)
   return { key, publicUrl: publicUrlFor(key), width, height }

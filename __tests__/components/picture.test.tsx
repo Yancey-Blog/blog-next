@@ -46,6 +46,19 @@ describe('Picture', () => {
     expect(html).not.toContain('height=')
   })
 
+  it('preloads and renders the WebP tiers for a WebP-only original', () => {
+    const key = `webp-only-${UUID}_4032x3024.jpeg`
+    const html = renderToStaticMarkup(
+      <Picture src={`${ORIGIN}/${key}`} alt="" priority />
+    )
+
+    expect(html).toContain('rel="preload"')
+    expect(html).not.toContain('image/avif')
+    expect(html).toContain('<source type="image/webp"')
+    expect(html).toContain(`${ORIGIN}/_derived/${key}/w2400.webp 2400w`)
+    expect(html).toContain(`src="${ORIGIN}/${key}"`)
+  })
+
   it.each([
     ['an external URL', 'https://lh3.googleusercontent.com/a/photo.jpeg'],
     ['a GIF', `${ORIGIN}/anim.gif`]

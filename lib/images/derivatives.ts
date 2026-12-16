@@ -9,6 +9,7 @@
 export const IMAGE_ORIGIN = 'https://static.yancey.app'
 export const DERIVED_PREFIX = '_derived/'
 export const TMP_PREFIX = 'tmp/'
+const WEBP_ONLY_PREFIX = 'webp-only-'
 export const STANDARD_WIDTHS: readonly number[] = [480, 960, 1440, 2400]
 export const MAX_WIDTH = 2400
 export const LQIP_WIDTH = 24
@@ -32,11 +33,15 @@ export interface ParsedImageUrl {
 }
 
 export interface ImageSources {
-  avifSrcSet: string
+  avifSrcSet?: string
   webpSrcSet: string
   lqipUrl: string
   width?: number
   height?: number
+}
+
+export function hasAvifDerivatives(key: string): boolean {
+  return !key.startsWith(WEBP_ONLY_PREFIX)
 }
 
 /** True for originals that get derivatives: jpg/jpeg/png outside our own prefixes. */
@@ -120,7 +125,7 @@ export function buildSources(url: string): ImageSources | null {
     tiers.map((tier) => `${base}/w${tier}.${format} ${tier}w`).join(', ')
 
   return {
-    avifSrcSet: srcSet('avif'),
+    avifSrcSet: hasAvifDerivatives(parsed.key) ? srcSet('avif') : undefined,
     webpSrcSet: srcSet('webp'),
     lqipUrl: `${base}/lqip.webp`,
     width: parsed.width,
@@ -143,14 +148,16 @@ export function tmpKeyFor(uuid: string, contentType: string): string | null {
 export function finalKeyFor(
   tmpKey: string,
   width: number,
-  height: number
+  height: number,
+  { webpOnly = false } = {}
 ): string {
   if (!TMP_KEY_PATTERN.test(tmpKey)) {
     throw new Error(`Not a temporary upload key: ${tmpKey}`)
   }
   const file = tmpKey.slice(TMP_PREFIX.length)
   const dot = file.lastIndexOf('.')
-  return `${file.slice(0, dot)}_${width}x${height}${file.slice(dot)}`
+  const key = `${file.slice(0, dot)}_${width}x${height}${file.slice(dot)}`
+  return webpOnly ? `${WEBP_ONLY_PREFIX}${key}` : key
 }
 
 export function publicUrlFor(key: string): string {

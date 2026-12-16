@@ -72,6 +72,18 @@ describe('transformContentImages', () => {
     expect($('img').attr('height')).toBeUndefined()
   })
 
+  it('renders a complete WebP source for WebP-only originals', () => {
+    const key = `webp-only-${UUID}_4032x3024.jpeg`
+    const $ = parse(transformContentImages(`<img src="${ORIGIN}/${key}">`))
+
+    expect($('source')).toHaveLength(1)
+    expect($('source').attr('type')).toBe('image/webp')
+    expect($('source').attr('srcset')).toContain(
+      `${ORIGIN}/_derived/${key}/w2400.webp 2400w`
+    )
+    expect($('img').attr('src')).toBe(`${ORIGIN}/${key}`)
+  })
+
   it('returns external images, GIFs and image-free HTML untouched', () => {
     const external = '<img src="https://example.com/a.jpeg" alt="">'
     const gif = `<img src="${ORIGIN}/anim.gif" alt="">`

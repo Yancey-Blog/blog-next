@@ -53,7 +53,7 @@ describe('Workers image processing', () => {
     })
     expect(store.get).toHaveBeenCalledWith(tmpKey, 20 * 1024 * 1024)
     expect(transform.mock.calls.map(([options]) => options.width)).toEqual([
-      480, 480, 960, 960, 1440, 1440, 2400, 2400, 24
+      2400, 1440, 960, 480, 480, 960, 1440, 2400, 24
     ])
     expect(store.put.mock.calls.map(([name]) => name).sort()).toEqual(
       ['w480', 'w960', 'w1440', 'w2400']
@@ -69,6 +69,37 @@ describe('Workers image processing', () => {
     expect(store.copy.mock.invocationCallOrder[0]).toBeGreaterThan(
       store.put.mock.invocationCallOrder.at(-1)!
     )
+    expect(store.delete).toHaveBeenCalledWith(tmpKey)
+  })
+
+  it('publishes all WebP tiers when Cloudflare substitutes JPEG for AVIF', async () => {
+    const store = storeFor(Buffer.alloc(0))
+    info.mockResolvedValue({ format: 'image/jpeg', width: 4032, height: 3024 })
+    input.mockReturnValue({
+      transform: ({ width }: ImageTransform) => ({
+        async output({ format }: ImageOutputOptions) {
+          const type =
+            format === 'image/avif' && width === 1440 ? 'image/jpeg' : format
+          return {
+            response: () =>
+              new Response('image', { headers: { 'content-type': type } })
+          }
+        }
+      })
+    })
+
+    const key = `webp-only-${UUID}_4032x3024.jpeg`
+    await expect(processUploadedImage(store, tmpKey)).resolves.toMatchObject({
+      key,
+      publicUrl: `https://static.yancey.app/${key}`
+    })
+    expect(store.put.mock.calls.map(([name, , type]) => [name, type])).toEqual(
+      ['w480', 'w960', 'w1440', 'w2400', 'lqip'].map((name) => [
+        `_derived/${key}/${name}.webp`,
+        'image/webp'
+      ])
+    )
+    expect(store.copy).toHaveBeenCalledWith(tmpKey, key, 'image/jpeg')
     expect(store.delete).toHaveBeenCalledWith(tmpKey)
   })
 
